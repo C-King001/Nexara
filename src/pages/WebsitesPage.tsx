@@ -1,19 +1,22 @@
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Check, Plus } from "lucide-react";
 import { STYLES } from "@/studio/styles";
 import {
-  ADDONS, EMAIL, FAQS, INSTAGRAM, LAUNCH, LINKEDIN, PACKAGES, PROCESS, PROJECTS, SERVICES, THIRD_PARTY, WORK_ROWS, host, project,
+  ADDONS, BOOK_CALL, EMAIL, FAQS, LAUNCH, PACKAGES, PROCESS, SERVICES, THIRD_PARTY, WORK_ROWS, host, project,
 } from "@/studio/data";
+import { caseFor, caseHref } from "@/studio/cases";
+import { CallBand, CaseStudies, Founder, StudioFooter, Testimonials } from "@/studio/sections";
 import type { Project } from "@/studio/data";
 import { ClientMarquee, Comp, Countries, FilmPlayer, HeroStage, Inbox, Phone, Planner, StudioNav, Words } from "@/studio/parts";
 import type { Plan } from "@/studio/parts";
 
 // Nexara Studio (/studio and /websites): a website design and development studio
 // first, with motion, pop-ups, email and search as add-ons around the site.
-// Order: hero → trust → work → website services → process → creative add-ons →
-// studio story → pricing → FAQ → start a project. Content lives in src/studio/data.ts.
+// Order: hero → trust → work (three case studies, then the rest) → website services →
+// process → creative add-ons → studio story → who you'll work with → pricing → FAQ →
+// book a call. Content lives in src/studio/data.ts.
 
 const TITLE = "Nexara Studio · Website design and development";
 const DESCRIPTION = "Nexara Studio designs and builds websites that communicate your value, earn customer trust and turn visitors into enquiries. Landing pages, business websites, ecommerce, redesigns and custom builds, plus motion, email and search.";
@@ -32,7 +35,10 @@ const WorkCard = ({ p, span, n }: { p: Project; span: number; n: number }) => (
       <div className="st-card-top"><span className="st-mono">{String(n).padStart(2, "0")}</span><h3>{p.name}</h3><span className="st-mono">{p.category}</span></div>
       <p>{p.desc}</p>
       <ul className="st-tags" aria-label="What we delivered">{p.services.map((s) => <li key={s}>{s}</li>)}</ul>
-      <a className="st-link" href={p.url} target="_blank" rel="noreferrer">{host(p.url)} <ArrowUpRight size={15} /></a>
+      <div className="st-card-links">
+        {caseFor(p.slug) && <Link className="st-link" to={caseHref(p.slug)}>Read the case study <ArrowRight size={15} /></Link>}
+        <a className="st-link" href={p.url} target="_blank" rel="noreferrer">{host(p.url)} <ArrowUpRight size={15} /></a>
+      </div>
     </div>
   </article>
 );
@@ -102,7 +108,7 @@ const WebsitesPage = () => {
   useEffect(() => {
     const root = document.querySelector<HTMLElement>(".st");
     if (!root || !("IntersectionObserver" in window)) return;
-    const els = [...root.querySelectorAll<HTMLElement>(".st-head, .st-card, .st-step, .st-pkg, .st-launch, .st-block, .st-mini, .st-principles li, .st-route, .st-table tbody tr, .st-extra, .st-faq, .st-quiz, .st-svc")];
+    const els = [...root.querySelectorAll<HTMLElement>(".st-head, .st-card, .st-step, .st-pkg, .st-launch, .st-block, .st-mini, .st-principles li, .st-route, .st-table tbody tr, .st-extra, .st-faq, .st-quiz, .st-svc, .st-case, .st-callband, .st-founder, .st-quote")];
     els.forEach((el) => {
       el.classList.add("st-reveal");
       const sibs = el.parentElement ? [...el.parentElement.children].filter((c) => c.classList.contains("st-reveal")) : [];
@@ -115,6 +121,14 @@ const WebsitesPage = () => {
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
+
+  // Arriving from a case study as /studio#work: the section exists only after render.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    const t = window.setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView(), 60);
+    return () => window.clearTimeout(t);
+  }, [hash]);
 
   useEffect(() => {
     const prevTitle = document.title;
@@ -143,12 +157,13 @@ const WebsitesPage = () => {
                 <Words text="A website that makes your business" /> <em><Words text="easier to choose." start={6} /></em>
               </h1>
               <p className="st-hero-sub st-fade" style={{ "--d": ".55s" } as CSSProperties}>
-                We design and build distinctive websites that communicate your value, earn customer trust and turn visitors into meaningful enquiries.
+                We plan, design and build websites for growing, customer-facing businesses. Sites that make your value clear, earn trust and give people a good reason to take the next step.
               </p>
               <div className="st-cta st-fade" style={{ "--d": ".7s" } as CSSProperties}>
-                <a className="st-btn" href="#start">Start a website project <ArrowRight size={18} /></a>
-                <a className="st-btn st-btn-ghost" href="#work">Explore our work</a>
+                <Link className="st-btn" to={BOOK_CALL}>Book a 30-minute call <ArrowRight size={18} /></Link>
+                <a className="st-btn st-btn-ghost" href="#work">See the work</a>
               </div>
+              <p className="st-hero-note st-mono st-fade" style={{ "--d": ".8s" } as CSSProperties}>Talk to the founder · No obligation to go ahead</p>
             </div>
             <HeroStage />
           </div>
@@ -173,8 +188,10 @@ const WebsitesPage = () => {
                 <Label n="01">Selected work</Label>
                 <h2 id="work-title" className="st-h2">Websites we've designed <em>and built.</em></h2>
               </div>
-              <p className="st-lede">Every project below is live. Open any of them and look around. The previews are taken from the real sites as they are today.</p>
+              <p className="st-lede">Three projects told start to finish: what wasn't working, what we changed and why. Then the rest of the work, all live. Open any of them and look around.</p>
             </div>
+            <CaseStudies />
+            <h3 className="st-more st-mono">More websites we've built</h3>
             <div className="st-work-rows">
               {WORK_ROWS.map((row, r) => (
                 <div key={r} className="st-work-row">
@@ -182,6 +199,7 @@ const WebsitesPage = () => {
                 </div>
               ))}
             </div>
+            <CallBand title="Like what you see? Let's talk about your website." />
           </div>
         </section>
 
@@ -308,12 +326,26 @@ const WebsitesPage = () => {
           </div>
         </section>
 
+        {/* ── Who you'll work with ── */}
+        <section id="about" className="st-pad" aria-labelledby="about-title">
+          <div className="st-wrap">
+            <div className="st-head">
+              <div>
+                <Label n="06">Who you'll work with</Label>
+                <h2 id="about-title" className="st-h2">The person <em>behind the work.</em></h2>
+              </div>
+            </div>
+            <Founder />
+            <Testimonials />
+          </div>
+        </section>
+
         {/* ── Pricing ── */}
         <section id="pricing" className="st-light st-pad" aria-labelledby="pricing-title">
           <div className="st-wrap">
             <div className="st-head">
               <div>
-                <Label n="06">Pricing</Label>
+                <Label n="07">Pricing</Label>
                 <h2 id="pricing-title" className="st-h2">Know exactly what <em>you're paying for.</em></h2>
               </div>
               <p className="st-lede">Building a website and launching it are different jobs, so we price them separately. Every project is quoted against an agreed scope, and the written quote lists what's included and what's extra before work starts.</p>
@@ -371,7 +403,7 @@ const WebsitesPage = () => {
             <div id="addons" className="st-addons">
               <div className="st-head">
                 <div>
-                  <Label n="07">Add-ons</Label>
+                  <Label n="08">Add-ons</Label>
                   <h2 className="st-h2">Only what <em>you need.</em></h2>
                 </div>
                 <p className="st-lede">None of these come with a website automatically. Add them when they'll help, and each one is priced on its own.</p>
@@ -404,7 +436,7 @@ const WebsitesPage = () => {
         <section id="faq" className="st-light st-pad" aria-labelledby="faq-title" style={{ borderTop: "1px solid var(--line)" }}>
           <div className="st-wrap st-faq-grid">
             <div>
-              <Label n="08">FAQs</Label>
+              <Label n="09">FAQs</Label>
               <h2 id="faq-title" className="st-h2">Questions, <em>answered.</em></h2>
               <p className="st-lede" style={{ marginTop: 20 }}>Something else? <a href={`mailto:${EMAIL}`} style={{ color: "var(--ink)" }}>Email us</a>.</p>
             </div>
@@ -423,9 +455,10 @@ const WebsitesPage = () => {
         <section id="start" className="st-start st-pad" aria-labelledby="start-title">
           <div className="st-wrap st-start-grid">
             <div className="st-start-copy">
-              <Label n="09">Start a project</Label>
-              <h2 id="start-title" className="st-h2">Let's make your business <em>easier to choose.</em></h2>
-              <p>Tell us what you're building and answer a few questions if you'd like. Your answers go with your booking, so the 30 minutes go on your project.</p>
+              <Label n="10">Book a call</Label>
+              <h2 id="start-title" className="st-h2">Let's talk about <em>your website.</em></h2>
+              <p>Bring your current website, if you have one, and tell us what you want it to do. We'll talk through what's working, what could be better, and whether Nexara is the right fit. Thirty minutes, with the founder, and no obligation to go ahead.</p>
+              <Link className="st-btn st-start-book" to={BOOK_CALL}>Book a 30-minute call <ArrowRight size={18} /></Link>
               <ol className="st-after">
                 <li><span>01</span>A 30-minute call about your business and the site it needs.</li>
                 <li><span>02</span>A written scope and quote, with what's included and what isn't.</li>
@@ -433,6 +466,7 @@ const WebsitesPage = () => {
               </ol>
             </div>
             <div>
+              <p className="st-planner-intro">Want to give us some context first? Answer a few questions and your answers come with your booking.</p>
               <Planner plan={plan} setPlan={setPlan} />
               <p className="st-direct">Rather write? <a href={`mailto:${EMAIL}?subject=${encodeURIComponent("Website project")}`}>{EMAIL}</a></p>
             </div>
@@ -440,56 +474,7 @@ const WebsitesPage = () => {
         </section>
       </main>
 
-      {/* ── Footer ── */}
-      <footer className="st-foot">
-        <div className="st-wrap">
-          <div className="st-foot-top">
-            <h2>Your next customer is looking. <em>Give them a reason to choose you.</em></h2>
-            <div className="st-foot-cta">
-              <a className="st-btn" href="#start">Start a project <ArrowRight size={18} /></a>
-              <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-            </div>
-          </div>
-          <div className="st-foot-cols">
-            <div>
-              <h3>Websites</h3>
-              <ul>{SERVICES.map((s) => <li key={s.id}><a href="#websites">{s.title}</a></li>)}</ul>
-            </div>
-            <div>
-              <h3>Add-ons</h3>
-              <ul>
-                <li><a href="#creative">Motion &amp; video</a></li>
-                <li><a href="#creative">Popups &amp; lead capture</a></li>
-                <li><a href="#creative">Email marketing</a></li>
-                <li><a href="#addons">SEO · AEO · GEO</a></li>
-                <li><a href="#pricing">Launch &amp; integrations</a></li>
-              </ul>
-            </div>
-            <div>
-              <h3>Selected work</h3>
-              <ul>{PROJECTS.slice(0, 5).map((p) => <li key={p.slug}><a href={p.url} target="_blank" rel="noreferrer">{p.name} <ArrowUpRight size={13} aria-hidden="true" /></a></li>)}</ul>
-            </div>
-            <div>
-              <h3>Studio</h3>
-              <ul>
-                <li><a href="#pricing">Pricing</a></li>
-                <li><a href="#faq">FAQs</a></li>
-                <li><a href="#start">Start a project</a></li>
-                <li><a href={LINKEDIN} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={13} aria-hidden="true" /></a></li>
-                <li><a href={INSTAGRAM} target="_blank" rel="noreferrer">Instagram <ArrowUpRight size={13} aria-hidden="true" /></a></li>
-                <li><Link to="/">Nexara automation</Link></li>
-              </ul>
-            </div>
-          </div>
-        </div>
-        <div className="st-wrap" aria-hidden="true"><div className="st-wordmark">Nexara<i /></div></div>
-        <div className="st-legal">
-          <div className="st-wrap" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "8px 24px", width: "100%" }}>
-            <span>© {new Date().getFullYear()} Nexara Creative Studio</span>
-            <span>Website design &amp; development</span>
-          </div>
-        </div>
-      </footer>
+      <StudioFooter />
     </div>
   );
 };

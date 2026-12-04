@@ -194,6 +194,9 @@ export const FAQS = [
   { q: "Do you work with businesses outside the UK?", a: "Yes. We've worked with companies in India, Bulgaria, Germany, the United States, the United Kingdom and Nigeria. Everything runs remotely, over video calls and email." },
   { q: "What do you build websites with?", a: "Most of our sites are built in code with React or Next.js and hosted on Vercel. That keeps them fast and flexible. If your project needs a particular platform, we'll talk it through on the call." },
   { q: "How long does a website take?", a: "It depends on the scope. Your quote includes the timeline, and we agree it before any work starts." },
+  { q: "Why not just build it with an AI tool?", a: "You can, and if all you need is some pages online, it may be enough. What you pay us for is the thinking and the responsibility: understanding your customers, deciding what the site has to say and in what order, choosing the proof buyers need to see, then building it properly, testing it and standing behind it. We use AI tools ourselves where they speed the work up. The judgement is the part you're paying for." },
+  { q: "Will a new website bring us more customers?", a: "A good website makes it much easier for the people who find you to understand you, trust you and get in touch. It can't create demand on its own. Your traffic, your offer, your pricing and how you follow up all matter too. On the call we'll be straight about which of those your website can fix and which it can't." },
+  { q: "Will I have to keep paying you?", a: "Not for the website itself. The build is a one-time project fee. Add-ons are billed the way the add-ons table says: some once, some monthly. Hosting, domains and email plans are billed by the provider in your name." },
   { q: "What happens on the first call?", a: "Thirty minutes. We ask about your business, your customers and what the site needs to do, using the seven questions below. You leave knowing whether we're the right fit and what the next step would be." },
 ];
 
@@ -243,6 +246,18 @@ export const NAV = [
   { href: "#addons", label: "Add-ons" },
   { href: "#work", label: "Selected Work" },
   { href: "#pricing", label: "Pricing" },
+];
+
+/** Straight to the booking page, with studio styling and a prompt to bring the current site. */
+export const BOOK_CALL = `/book?goal=${encodeURIComponent("Studio enquiry\nOur current website (if we have one): \nWhat we want the website to do: ")}`;
+
+/** Real testimonials, word for word, from the main Nexara site. None of them are
+ *  about a website yet, so each one says what the work was. */
+export const TESTIMONIALS = [
+  { quote: "I hired Faithful for a complex wine project after reaching the limits of what standard automation could handle. He consistently delivered creative, out-of-the-box solutions in a timely manner. I highly recommend him for anyone facing unique technical challenges.", name: "Peter Douglas", role: "CEO, Sustaina Wines", work: "Automation", img: "/images/clients/peter-douglas.jpeg" },
+  { quote: "Faithful did an excellent job leading our social media presence at Educato. In just a couple of weeks, he grasped our brand voice, created engaging content, and helped us grow our online presence. I highly recommend him for any social media or content marketing role!", name: "Pierre-Louis Monnot", role: "Co-founder, Educato AI", work: "Social media", img: "/images/clients/Pierre.jpg" },
+  { quote: "I truly appreciate your support and efforts. Your work ethic and the dedication that you have put into the Instagram page is an integral part of our journey.", name: "Tekla Balfour", role: "CEO, POPIN", work: "Social media", img: "/images/clients/Tekla.jpg" },
+  { quote: "He is amazing at what he does, very prompt and professional. Looking forward for future collabs.", name: "Avantika", role: "Publishing company", work: "Automation", img: "" },
 ];
 
 export const EMAIL = "faithfulnyama@gmail.com";

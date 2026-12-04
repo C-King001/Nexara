@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } fr
 import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play, Volume2, VolumeX, X } from "lucide-react";
 import { CLIENT_LOGOS } from "@/data/clients";
 import {
-  COUNTRIES, EMAIL, FILMS, HERO_SET, MOODRING_EMAILS, NAV, PLANNER_ADDONS, PROJECT_TYPES, QUESTIONS, TAYA_EMAILS,
+  BOOK_CALL, COUNTRIES, EMAIL, FILMS, HERO_SET, MOODRING_EMAILS, NAV, PLANNER_ADDONS, PROJECT_TYPES, QUESTIONS, TAYA_EMAILS,
   host, shot,
 } from "./data";
 import type { Project } from "./data";
@@ -49,7 +49,8 @@ export const Comp = ({ p, eager = false }: { p: Project; eager?: boolean }) => (
 );
 
 /* ── Nav ──────────────────────────────────────────────────────────────────── */
-export const StudioNav = () => {
+/** `base` is "" on /studio and "/studio" on other studio pages, so section links still land. */
+export const StudioNav = ({ base = "" }: { base?: string }) => {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -108,9 +109,9 @@ export const StudioNav = () => {
             <b>Nexara<i aria-hidden="true" /></b><span>Studio</span>
           </Link>
           <nav className="st-menu" aria-label="Studio">
-            {NAV.map((n) => <a key={n.href} href={n.href} aria-current={active === n.href.slice(1) ? "true" : undefined}>{n.label}</a>)}
+            {NAV.map((n) => <a key={n.href} href={base + n.href} aria-current={active === n.href.slice(1) ? "true" : undefined}>{n.label}</a>)}
           </nav>
-          <a className="st-btn st-btn-sm st-nav-cta" href="#start">Start a project <ArrowRight size={16} /></a>
+          <Link className="st-btn st-btn-sm st-nav-cta" to={BOOK_CALL}>Book a call <ArrowRight size={16} /></Link>
           <button ref={burger} type="button" className="st-burger" aria-expanded={open} aria-controls="st-sheet" onClick={() => setOpen(true)}>
             Menu <i aria-hidden="true" />
           </button>
@@ -124,12 +125,12 @@ export const StudioNav = () => {
           </div>
           <nav aria-label="Studio">
             {NAV.map((n, i) => (
-              <a key={n.href} href={n.href} onClick={() => setOpen(false)} style={{ "--i": i } as CSSProperties}><small>0{i + 1}</small>{n.label}</a>
+              <a key={n.href} href={base + n.href} onClick={() => setOpen(false)} style={{ "--i": i } as CSSProperties}><small>0{i + 1}</small>{n.label}</a>
             ))}
-            <a href="#faq" onClick={() => setOpen(false)} style={{ "--i": NAV.length } as CSSProperties}><small>0{NAV.length + 1}</small>FAQs</a>
+            <a href={`${base}#faq`} onClick={() => setOpen(false)} style={{ "--i": NAV.length } as CSSProperties}><small>0{NAV.length + 1}</small>FAQs</a>
           </nav>
           <div className="st-sheet-foot">
-            <a className="st-btn" href="#start" onClick={() => setOpen(false)}>Start a project <ArrowRight size={18} /></a>
+            <Link className="st-btn" to={BOOK_CALL} onClick={() => setOpen(false)}>Book a call <ArrowRight size={18} /></Link>
             <a className="st-dim" href={`mailto:${EMAIL}`} style={{ textAlign: "center", minHeight: 44, display: "grid", placeItems: "center" }}>{EMAIL}</a>
           </div>
         </div>

@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     }
 
     await createEvent({
-      summary: `Nexara audit call: ${name}`,
+      summary: `${text(body.goal, 20).startsWith("Studio") ? "Nexara Studio project call" : "Nexara audit call"}: ${name}`,
       description: [
         `Name: ${name}`,
         `Email: ${email}`,

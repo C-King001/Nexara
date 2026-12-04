@@ -15,6 +15,7 @@ import PersonalPage from "./pages/PersonalPage.tsx";
 import WorkPage from "./pages/WorkPage.tsx";
 import BookingPage from "./pages/BookingPage.tsx";
 import WebsitesPage from "./pages/WebsitesPage.tsx";
+import StudioCasePage from "./pages/StudioCasePage.tsx";
 
 const queryClient = new QueryClient();
 
@@ -44,6 +45,7 @@ const App = () => (
           <Route path="/social-media/results" element={<SocialMediaResultsPage />} />
           <Route path="/websites" element={<WebsitesPage />} />
           <Route path="/studio" element={<WebsitesPage />} />
+          <Route path="/studio/work/:slug" element={<StudioCasePage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/case/:slug" element={<CaseStudyPage />} />
           <Route path="/fn" element={<PersonalPage />} />
